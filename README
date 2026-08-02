@@ -1,0 +1,103 @@
+Faker Data Generator Script
+===========================
+
+This Python script generates random data using the Faker library and saves output as:
+- Excel
+- CSV
+- JSON
+
+Output files are saved in the `output/` folder.
+An example input file is provided in the `input/` folder, and logs are saved in `LOGS.log`.
+
+Prerequisites
+-------------
+
+1. Python 3.6 or later is required.
+2. Install dependencies:
+   ```powershell
+   pip install -r requirements.txt
+   ```
+3. The input file must be an `.xlsx` workbook with two columns:
+   - `fieldname`: output header name
+   - `dataType`: data type to generate (defined in `datatypes.py`)
+
+Usage
+-----
+
+The script supports several invocation styles.
+
+### 1. Default run
+
+```powershell
+python main.py
+```
+
+- Uses the default count of `100`
+- Reads `input/data.xlsx`
+- Generates output files in the `output/` folder
+
+### 2. With count only
+
+```powershell
+python main.py count=10
+```
+
+- Generates `10` records
+- Uses `input/data.xlsx`
+
+### 3. With path only
+
+```powershell
+python main.py path='path/to/input.xlsx'
+```
+
+- Uses default count `100`
+- Reads the input file specified by `path`
+
+### 4. With count and path
+
+```powershell
+python main.py count=10 path='path/to/input.xlsx'
+```
+
+- Generates `10` records
+- Reads the input file specified by `path`
+
+### 5. With custom field and data type parameters
+
+```powershell
+python main.py FirstName first_name LastName last_name Email email
+```
+
+- Uses default count `100`
+- Generates fields based on the pairs provided
+- Each pair is: `HeaderName data_type`
+
+### 6. With count and custom fields
+
+```powershell
+python main.py count=10 FirstName first_name
+```
+
+- Generates `10` records
+- Uses the custom field definition
+
+### 7. With count, path, and custom fields
+
+```powershell
+python main.py count=10 path='path/to/input.xlsx' FirstName first_name
+```
+
+- Generates `10` records
+- Reads the specified input file
+- Adds the custom field definition
+
+Default Values
+--------------
+
+To use a fixed value for a field instead of generated values, use `value=`.
+
+- In Excel input:
+  - Set `dataType` to `value=XYZ`, `value=ABC DEF`, or `value=18`
+- On the command line:
+  - Use `Firstname value='XYZ'`, `Name value='ABC DEF'`, or `Age value=18`
