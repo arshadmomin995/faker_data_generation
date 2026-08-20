@@ -17,6 +17,3 @@ current_time = time.time
 
 #to get current date and time
 datetime_now = datetime.now()
-
-# to store generated data
-data_frame = OrderedDict()

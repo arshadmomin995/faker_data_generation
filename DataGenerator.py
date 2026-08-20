@@ -1,7 +1,20 @@
 import random
-from alive_progress import alive_bar
+try:
+    from alive_progress import alive_bar
+except Exception:
+    # fallback no-op progress bar when alive_progress is not installed
+    from contextlib import contextmanager
+
+    @contextmanager
+    def alive_bar(total):
+        class _Bar:
+            def __call__(self):
+                return None
+
+        yield _Bar()
 from mapping import faker_function_dictionary, random_value_dictionary
-from utility import logger, datetime_now, data_frame
+from utility import logger, datetime_now
+from collections import OrderedDict
 from threading import Thread
 import pandas as pd
 import os
@@ -21,6 +34,8 @@ class DataGenerator:
                 self.path = file_path
             else:
                 self.path = None
+            # per-instance storage for generated data
+            self.data_frame = OrderedDict()
 
         except Exception as e:
             logger.error(e)
@@ -72,6 +87,8 @@ class DataGenerator:
             gender_list = []
             first_name_list = []
             full_name_list = []
+            # reset per-run data store
+            self.data_frame.clear()
 
             with alive_bar(len(processed_data)) as bar:
                 for field in processed_data:
@@ -93,15 +110,15 @@ class DataGenerator:
                             val = int(data_type.split('(')[-1].split(')')[0])
                         value_list = [i for i in range(1, val+1)]
 
-                    data_frame.update({field_name: value_list})
+                    self.data_frame.update({field_name: value_list})
 
-                    if data_frame.get('start_of_shift') and data_type == 'ending_date':
+                    if self.data_frame.get('start_of_shift') and data_type == 'ending_date':
                         import datetime as dt
                         new_list = []
-                        for date in data_frame['start_of_shift']:
+                        for date in self.data_frame['start_of_shift']:
                             new_list.append(date + dt.timedelta(hours = random.choice([1,2,3,4])))
 
-                        data_frame.update({'end_of_shift': new_list})
+                        self.data_frame.update({'end_of_shift': new_list})
 
                     # These lines are to correct gender with respect to first name in further processing
                     # if data_type == 'gender':
@@ -135,7 +152,7 @@ class DataGenerator:
             #     if full_name_list:
             #         data_frame[full_name_key] = full_name_list
 
-            return data_frame
+            return self.data_frame
         except Exception as e:
                     logger.error(e)           
 
